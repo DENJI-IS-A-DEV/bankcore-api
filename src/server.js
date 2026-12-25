@@ -1,6 +1,9 @@
 require('dotenv').config();
 const express = require('express');
 const pool = require('./config/database');
+if (!process.env.JWT_SECRET || process.env.JWT_SECRET.length < 32) {
+    throw new Error('JWT_SECRET must be at least 32 characters');
+    }
 
 const app = express();
 const { rateLimit } = require('express-rate-limit');
@@ -20,7 +23,7 @@ app.use((err, req, res, next) => {
       const status = err.status || 500;
         res.status(status).json({ error: 'Something went wrong' });
         });
-        
+
 const PORT = process.env.PORT || 3000;
 
 async function start() {
