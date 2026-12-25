@@ -3,9 +3,16 @@ const express = require('express');
 const pool = require('./config/database');
 
 const app = express();
+const { rateLimit } = require('express-rate-limit');
 app.use(require('helmet')());
 app.use(express.json());
-app.use('/auth', require('./routes/auth'));
+const authLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000, // 15 minutes
+    limit: 10,                // 10 tries per IP address
+      message: { error: 'Too many attempts. Try again later.' },
+      });
+
+      app.use('/auth', authLimiter, require('./routes/auth'));
 app.use('/account', require('./routes/account'));
 const PORT = process.env.PORT || 3000;
 
