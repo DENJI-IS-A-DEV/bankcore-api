@@ -6,6 +6,7 @@ const app = express();
 app.use(require('helmet')());
 app.use(express.json());
 app.use('/auth', require('./routes/auth'));
+app.use('/account', require('./routes/account'));
 const PORT = process.env.PORT || 3000;
 
 async function start() {
