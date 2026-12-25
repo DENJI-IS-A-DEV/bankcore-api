@@ -14,6 +14,13 @@ const authLimiter = rateLimit({
 
       app.use('/auth', authLimiter, require('./routes/auth'));
 app.use('/account', require('./routes/account'));
+app.use((err, req, res, next) => {
+    console.error(err); // full details, only in your terminal
+
+      const status = err.status || 500;
+        res.status(status).json({ error: 'Something went wrong' });
+        });
+        
 const PORT = process.env.PORT || 3000;
 
 async function start() {
