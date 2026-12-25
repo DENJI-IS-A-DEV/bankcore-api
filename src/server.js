@@ -2,7 +2,7 @@ require('dotenv').config();
 const express = require('express');
 const pool = require('./config/database');
 
-const app = express();2
+const app = express();
 app.use(require('helmet')());
 app.use(express.json());
 app.use('/auth', require('./routes/auth'));

@@ -39,4 +39,27 @@ const schema = z.object({
                                                                                             }
                                                                                             });
 
+      router.post('/login', async (req, res) => {
+          const input = schema.omit({ full_name: true }).safeParse(req.body);
+            if (!input.success) {
+                return res.status(400).json({ error: 'Invalid details' });
+                  }
+
+                    const { email, password } = input.data;
+                      const { rows } = await pool.query(
+                          'SELECT id, password_hash FROM users WHERE email = $1',
+                              [email]
+                                );
+
+                                  if (!rows[0] || !(await argon2.verify(rows[0].password_hash, password))) {
+                                      return res.status(401).json({ error: 'Wrong email or password' });
+                                        }
+
+                                          const token = require('jsonwebtoken').sign(
+                                              { sub: rows[0].id },
+                                                  process.env.JWT_SECRET,
+                                                      { expiresIn: '15m' }
+                                                        );
+                                                          res.json({ token });
+                                                      });
                                                                                             module.exports = router;
